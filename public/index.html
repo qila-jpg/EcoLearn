@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoLearn – Learn to Recycle</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><b>♻️ EcoLearn</b><a href="#topics">Topics</a></header>
+<main>
+<div class="hero"><h1>Learn how to recycle 🌍</h1>
+<p>Simple notes on managing recyclables, why it matters and how it helps nature.<br>Got a question? Tap the 💬 button to ask EcoHelper.</p></div>
+<div class="grid" id="topics"></div>
+</main>
+<script src="data.js"></script>
+<script>
+document.getElementById('topics').innerHTML = TOPICS.map(t =>
+  `<a class="tile" href="topic.html?id=${t.id}"><div class="ic">${t.icon}</div><h3>${t.title}</h3><p>${t.summary}</p></a>`).join('');
+</script>
+<script src="chat.js"></script></body></html>

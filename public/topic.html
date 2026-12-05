@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoLearn</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><b>♻️ EcoLearn</b><a href="index.html">← All topics</a></header>
+<main id="page"></main>
+<script src="data.js"></script>
+<script>
+function quizHtml(tid){
+  const qs = QUIZZES[tid]; if(!qs) return '';
+  return `<div class="card" id="quiz"><h3>📝 Quick quiz</h3>` + qs.map((x,qi)=>
+    `<div class="qq" data-qi="${qi}"><p><b>${qi+1}. ${x.q}</b></p>` +
+    x.o.map((o,oi)=>`<button type="button" class="opt" data-oi="${oi}">${o}</button>`).join('') +
+    `<div class="fb"></div></div>`).join('') + `<div id="score"></div></div>`;
+}
+const id = new URLSearchParams(location.search).get('id');
+const i = TOPICS.findIndex(t => t.id === id);
+const page = document.getElementById('page');
+if (i < 0) page.innerHTML = '<div class="card">Topic not found. <a href="index.html">Go back</a></div>';
+else {
+  const t = TOPICS[i]; document.title = t.title + ' – EcoLearn';
+  const body = t.sections.map(s => `<div class="card"><h3>${s.h}</h3>` +
+    (s.p ? s.p.map(x => `<p>${x}</p>`).join('') : '') +
+    (s.list ? `<ul>${s.list.map(x => `<li>${x}</li>`).join('')}</ul>` : '') +
+    (s.tip ? `<div class="tip">💡 ${s.tip}</div>` : '') + '</div>').join('');
+  const prev = TOPICS[i - 1], next = TOPICS[i + 1];
+  page.innerHTML = `<div class="hero"><div style="font-size:3rem">${t.icon}</div><h1>${t.title}</h1></div>${body}
+    ${quizHtml(t.id)}
+    <div class="pn">${prev ? `<a href="topic.html?id=${prev.id}">← ${prev.title}</a>` : '<span></span>'}
+    ${next ? `<a href="topic.html?id=${next.id}">${next.title} →</a>` : ''}</div>`;
+}
+
+// quiz behaviour
+let answered = 0, correct = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const box = b.closest('.qq'); if (box.dataset.done) return;
+  const q = QUIZZES[id][+box.dataset.qi], pick = +b.dataset.oi;
+  box.dataset.done = 1; answered++;
+  box.querySelectorAll('.opt').forEach((x,i) => { x.disabled = true; if (i === q.a) x.classList.add('right'); });
+  if (pick === q.a) correct++; else b.classList.add('wrong');
+  box.querySelector('.fb').textContent = (pick === q.a ? '✅ Correct! ' : '❌ Not quite. ') + q.e;
+  if (answered === QUIZZES[id].length) {
+    const n = QUIZZES[id].length;
+    document.getElementById('score').innerHTML = `<div class="tip"><b>Your score: ${correct}/${n}</b> ${correct===n?'🎉 Perfect!':'Read the notes again and try once more.'}<br><button type="button" class="opt" onclick="location.reload()">Try again</button></div>`;
+  }
+});
+</script>
+<script src="chat.js"></script></body></html>
